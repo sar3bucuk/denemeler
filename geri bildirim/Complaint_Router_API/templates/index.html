@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geri Bildirim Analiz Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .result-item span {
+            color: #333;
+            font-size: 1em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .badge-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-neutral {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+        }
+
+        .example-texts {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 10px;
+        }
+
+        .example-texts h3 {
+            color: #004085;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .example-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Geri Bildirim Analiz Sistemi</h1>
+        <p class="subtitle">Metninizi girin, otomatik olarak analiz edelim ve doğru departmana yönlendirelim</p>
+
+        <form id="analysisForm">
+            <div class="form-group">
+                <label for="feedbackText">Geri Bildirim Metni:</label>
+                <textarea id="feedbackText" name="text" placeholder="Lütfen geri bildiriminizi buraya yazın..." required></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Analiz Et</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #666;">Analiz ediliyor...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <h2>📊 Analiz Sonuçları</h2>
+            <div class="result-item">
+                <strong>Kategori:</strong>
+                <span id="category"></span>
+            </div>
+            <div class="result-item">
+                <strong>Yönlendirilecek Departman:</strong>
+                <span id="routeTo"></span>
+            </div>
+            <div class="result-item">
+                <strong>Duygu Analizi:</strong>
+                <span id="sentiment"></span>
+            </div>
+            <div class="result-item" id="confidenceItem" style="display: none;">
+                <strong>AI Güven Skoru:</strong>
+                <span id="confidence"></span>
+            </div>
+        </div>
+
+        <div class="example-texts">
+            <h3>💡 Örnek Metinler:</h3>
+            <button type="button" class="example-btn" onclick="fillExample('Uygulama sürekli çöküyor, çok sinir bozucu!')">Teknik Hata</button>
+            <button type="button" class="example-btn" onclick="fillExample('Ürünü beğendim, teşekkürler!')">Pozitif Geri Bildirim</button>
+            <button type="button" class="example-btn" onclick="fillExample('Müşteri hizmetleri çok yavaş, bekleme süresi çok uzun.')">Şikayet</button>
+            <button type="button" class="example-btn" onclick="fillExample('Hizmetiniz hakkında bilgi almak istiyorum.')">Genel Soru</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('analysisForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const feedbackText = document.getElementById('feedbackText');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const text = feedbackText.value.trim();
+            if (!text) {
+                showError('Lütfen bir metin girin!');
+                return;
+            }
+
+            // UI'ı sıfırla
+            hideAll();
+            loading.style.display = 'block';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/v1/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API hatası: ' + response.statusText);
+                }
+
+                const data = await response.json();
+                showResult(data);
+            } catch (err) {
+                showError('Bir hata oluştu: ' + err.message);
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showResult(data) {
+            document.getElementById('category').textContent = data.category;
+            document.getElementById('routeTo').textContent = data.route_to;
+            
+            const sentimentElement = document.getElementById('sentiment');
+            sentimentElement.textContent = data.sentiment;
+            
+            // Sentiment'e göre badge ekle
+            sentimentElement.className = 'badge ';
+            if (data.sentiment === 'POSITIVE') {
+                sentimentElement.className += 'badge-positive';
+            } else if (data.sentiment === 'NEGATIVE') {
+                sentimentElement.className += 'badge-negative';
+            } else {
+                sentimentElement.className += 'badge-neutral';
+            }
+            
+            // Güven skorunu göster
+            if (data.confidence !== null && data.confidence !== undefined) {
+                const confidencePercent = Math.round(data.confidence * 100);
+                const confidenceElement = document.getElementById('confidence');
+                confidenceElement.textContent = `%${confidencePercent} güvenilirlik`;
+                
+                // Güven skoruna göre renk
+                confidenceElement.className = 'badge ';
+                if (confidencePercent >= 70) {
+                    confidenceElement.className += 'badge-positive';
+                } else if (confidencePercent >= 50) {
+                    confidenceElement.className += 'badge-neutral';
+                } else {
+                    confidenceElement.className += 'badge-negative';
+                }
+                
+                document.getElementById('confidenceItem').style.display = 'block';
+            } else {
+                document.getElementById('confidenceItem').style.display = 'none';
+            }
+            
+            result.style.display = 'block';
+            error.style.display = 'none';
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.style.display = 'block';
+            result.style.display = 'none';
+        }
+
+        function hideAll() {
+            result.style.display = 'none';
+            error.style.display = 'none';
+        }
+
+        function fillExample(text) {
+            feedbackText.value = text;
+            feedbackText.focus();
+        }
+    </script>
+</body>
+</html>
+

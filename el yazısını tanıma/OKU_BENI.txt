@@ -1,0 +1,94 @@
+====================================
+MNIST EL YAZISI SAYI TANIMA PROJESI
+====================================
+
+ONEMLI: MODEL EGITILMESI GEREKIYOR!
+
+SIK YAPILAN HATA:
+"2 yaziyorum ama 5 tahmin ediyor" demek = MODEL EGITILMEMIS!
+
+====================================
+NASIL BASLAYACAGIM?
+====================================
+
+1. ADIM: PAKETLERI YUKLE (Ilk Sefere Mahsus)
+   --------------------------------
+   KURULUM.bat dosyasini cift tiklayin
+   Kapanmaya kadar bekleyin
+
+2. ADIM: MODELI EGIT (ONEMLI!)
+   --------------------------------
+   HIZLI_BASLA.bat dosyasini cift tiklayin
+   10-15 dakika bekleyin
+   "Egitim tamamlandi!" mesajini gorunce durdurmayin
+   
+   ESLIK: Terminal'de su mesajlari gormelisiniz:
+   - "Veri setleri yukleniyor..."
+   - "Egitim basliyor..."
+   - "Epoch 1/5 - Loss: ..."
+   - "Model 'mnist_model.pth' olarak kaydedildi!"
+
+3. ADIM: UYGULAMAYI BASLAT
+   --------------------------------
+   BASLA.bat dosyasini cift tiklayin
+   Ekranda cikan menuden "2" yazin ve Enter'a basin
+   
+   Tarayici otomatik acilir, yoksa:
+   http://localhost:5000
+
+4. ADIM: TEST ET!
+   --------------------------------
+   - Rakam cizin (ornek: 5)
+   - "Tahmin Et" butonuna basin
+   - Dogru rakam gosterilmeli!
+
+====================================
+SORUN GIDERME
+====================================
+
+Soru: "2 yaziyorum ama 5 tahmin ediyor"
+Cevap: Model egitilmemis. HIZLI_BASLA.bat dosyasini calistirin.
+
+Soru: "Model dosyasi bulunamadi" hatasi aliyorum
+Cevap: Model egitilmemis. 2. adima donun.
+
+Soru: Egitim cok uzun suruyor
+Cevap: Normal. 10-15 dakika surebilir. Bekleyin.
+
+Soru: "ModuleNotFoundError" hatasi aliyorum
+Cevap: KURULUM.bat dosyasini calistirin.
+
+Soru: Port 5000 kullaniliyor hatasi
+Cevap: app.py dosyasini kapatin, tekrar BASLA.bat calistirin.
+
+====================================
+DOSYA YAPISI
+====================================
+
+KURULUM.bat      -> Paketleri yukler (ilk sefer)
+HIZLI_BASLA.bat  -> Modeli egitir (ONEMLI!)
+BASLA.bat        -> Model egit veya uygulama baslat
+app.py           -> Web uygulamasi
+train_model.py   -> Model egitim kodu
+predict.py       -> Komut satiri tahmin kodu
+README.md        -> Detayli aciklama
+
+====================================
+ILGINCI BILGILER
+====================================
+
+- Bu proje "Hello World" projesidir!
+- Model %97-98 dogruluk saglar
+- Egitim sadece bir kere yapilir
+- mnist_model.pth dosyasi olusunca egitim tamamlanmistir
+
+====================================
+YARDIM
+====================================
+
+Sorun yasiyorsaniz:
+1. NEDEN_YANLIS.md dosyasini okuyun
+2. Hata mesajlarini kontrol edin
+3. Internet baglantinizi kontrol edin
+
+Iyi eglenceler! :)
